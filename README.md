@@ -3,13 +3,11 @@ The Power of Prayer
 
 Live site: https://pray.thefoundery.church/
 
-## Enable the live public wall
-1. Create a dedicated Firebase project and register a web app.
-2. Enable Cloud Firestore and Anonymous sign-in in Firebase Authentication.
-3. Add pray.thefoundery.church to the Authentication authorized domains if required.
-4. Publish the included firestore.rules to this dedicated project's Firestore Rules tab. Do not replace another application's rules.
-5. In prayer-wall-config.js replace null with the Firebase web app configuration object. Do not put admin credentials or service-account keys in this public repository.
-6. Test with two separate browsers: submit an explicitly public request and a check-in; both should appear in the other browser. Test that a private request never appears in Firestore.
-7. Before public launch, consider Firebase App Check, abuse monitoring and quotas. Direct public posting is not premoderated; admins can remove inappropriate entries in the Firebase console.
+## Existing Firebase connection
+The homepage uses the existing foundery-prayer-wall Firebase web application configured in prayer-wall-config.js. It listens to approvedPrayers in real time. The older prayer site at foundery-24-hours-2026/ uses the same project and collection. No new project is needed.
 
-Formspree continues to receive all requests, including explicit public-sharing consent. Until Firebase is configured, only church-reviewed entries in praying.json (array of display-name strings) and prayer-requests.json (array of objects with name and message) appear publicly. Never copy private submissions into these files. The site polls these lists every 30 seconds.
+Public requests and check-ins require Anonymous Authentication and deployed Firestore rules permitting the intended writes. The checked-in older rules permit only admins to write approvedPrayers; verify actual deployed rules before changing them. The root firestore.rules file was drafted for an alternative collection and must NOT be deployed as a replacement for the existing project's rules. Preserve private prayerSubmissions access restrictions and admin moderation controls.
+
+Private homepage requests continue to go to Formspree. Only explicitly consented public requests are eligible for public posting. The static praying.json and prayer-requests.json files can also display church-reviewed entries. Never place private requests in these files.
+
+Test the actual live site from two browsers with a consented test entry and verify private requests never appear publicly. Remove the test entry through authorized administration. Consider abuse monitoring and moderation for public posting.
