@@ -135,14 +135,19 @@ loadPrayerWall();setInterval(loadPrayerWall,30000);
 $('checkinForm').addEventListener('submit',async e=>{
  e.preventDefault();const button=e.currentTarget.querySelector('button'),status=$('checkinStatus');if(button.disabled)return;
  const name=$('checkinName').value.trim().slice(0,40)||'Anonymous';
- button.disabled=true;button.textContent='Sending…';status.textContent='';
+ button.disabled=true;button.textContent='Posting…';status.textContent='';
  try{
-  const data=new FormData();data.append('name',name);data.append('message','Prayer wall check-in: I’m praying. Display name: '+name+' (public wall permission granted by submitter).');data.append('_subject','24 Hours of Prayer — check-in');
-  const response=await fetch('https://formspree.io/f/meaonlql',{method:'POST',headers:{Accept:'application/json'},body:data});
-  if(!response.ok)throw Error();
-  status.textContent='Your check-in was sent! The church can add it to the public wall.';
-  if(liveWall){try{await publishEntry('checkin',name,'');status.textContent='You’re on the prayer wall. Thank you for praying with us!';}catch{status.textContent='Your check-in was sent to the church, but could not appear automatically on the wall.';}}
-  $('checkinName').value='';button.textContent='Check-in sent';
- }catch{status.textContent='We couldn’t send your check-in. Please try again.';button.disabled=false;button.textContent='I’m praying';}
+  if(liveWall){
+   await publishEntry('checkin',name,'');
+   status.textContent='You’re on the prayer wall. Thank you for praying with us!';
+   $('checkinName').value='';button.textContent='Posted';
+  }else{
+   const data=new FormData();data.append('name',name);data.append('message','Prayer wall check-in: I’m praying. Display name: '+name+' (public wall permission granted by submitter).');data.append('_subject','24 Hours of Prayer — check-in');
+   const response=await fetch('https://formspree.io/f/meaonlql',{method:'POST',headers:{Accept:'application/json'},body:data});
+   if(!response.ok)throw Error();
+   status.textContent='Your check-in was sent to the church. Automatic public posting is not available right now.';
+   $('checkinName').value='';button.textContent='Check-in sent';
+  }
+ }catch{status.textContent='Your check-in could not be posted. Please try again.';button.disabled=false;button.textContent='I’m praying';}
 });
 </script></body></html>
