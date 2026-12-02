@@ -42,7 +42,7 @@ main{padding:75px 0 80px}.heading{text-align:center;margin:0 auto 38px;max-width
 </style><script src="./prayer-wall-config.js"></script></head><body>
 <header class="top"><div class="wrap"><a class="brand" href="#"><span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M16 5v22M8 12h16"/></svg></span><span>THE FOUNDERY<small>CHURCH</small></span></a><nav class="nav" aria-label="Main"><a href="#requests">Prayer focus</a><a href="#submit">Submit prayer</a></nav></div></header>
 <section class="hero"><div class="wrap"><span class="date"><span class="dot"></span> December 2–3, 2026 · 6 PM–6 PM ET</span><h1><span class="hero-kicker">24 HOURS OF</span><span class="hero-title">Prayer <em>&amp; Fasting</em></span></h1><p>One church, united in prayer. Wherever you are, take time to seek God with us.</p><div class="actions"><a class="btn primary" href="#praying">I’m praying</a><a class="btn" href="#submit">Submit a request</a></div><div class="event-strip"><div><div class="eyebrow" id="eventState">24 hours of prayer</div><p id="eventDetail">Wednesday 6 PM – Thursday 6 PM</p></div><div class="digits" id="eventClock">24:00:00</div></div><div class="event-meter" aria-hidden="true"><span id="ring"></span></div></div></section>
-<main class="wrap"><section id="praying" class="join-panel"><div class="join-intro"><div class="eyebrow">United in prayer</div><h2>I'm praying.</h2><p>Let our church family know you are joining us in prayer, wherever you are. No assigned times, no sign-up required.</p><form id="checkinForm"><label for="checkinName">Your first name or display name (optional)</label><div class="join-fields"><input id="checkinName" maxlength="40" autocomplete="given-name" placeholder="Leave blank to remain anonymous"><button class="btn primary" type="submit">I'm praying</button></div><p class="tiny">Your check-in is intended for the public prayer wall. Only enter a name you want others to see.</p><p id="checkinStatus" class="notice" role="status"></p></form></div><div class="join-wall"><div class="eyebrow">Our prayer wall</div><h3>We are praying together.</h3><p id="wallStatus" class="muted">Check-ins appear here after they are added by the church.</p><ul id="prayingList" class="praying-list" aria-label="Prayer check-ins"></ul></div></section><section id="requests" class="gap"><div class="heading"><div><div class="eyebrow">United in prayer</div><h2>Together, we pray.</h2><p>Lift these requests before God whenever you have a moment. There is no schedule to follow.</p></div></div><div class="grid" id="cards"></div></section>
+<main class="wrap"><section id="praying" class="join-panel"><div class="join-intro"><div class="eyebrow">United in prayer</div><h2>I'm praying.</h2><p>Let our church family know you are joining us in prayer, wherever you are. No assigned times, no sign-up required.</p><form id="checkinForm"><label for="checkinName">Your first name or display name (optional)</label><div class="join-fields"><input id="checkinName" maxlength="40" autocomplete="given-name" placeholder="Leave blank to remain anonymous"><button class="btn primary" type="submit">I'm praying</button></div><p class="tiny">Your check-in appears publicly on the prayer wall. Only enter a name you want others to see.</p><p id="checkinStatus" class="notice" role="status"></p></form></div><div class="join-wall"><div class="eyebrow">Our prayer wall</div><h3>We are praying together.</h3><p id="wallStatus" class="muted">Connecting to the live prayer wall…</p><ul id="prayingList" class="praying-list" aria-label="Prayer check-ins"></ul></div></section><section id="requests" class="gap"><div class="heading"><div><div class="eyebrow">United in prayer</div><h2>Together, we pray.</h2><p>Lift these requests before God whenever you have a moment. There is no schedule to follow.</p></div></div><div class="grid" id="cards"></div></section>
 <section class="gap guide"><div><div class="eyebrow">A moment with God</div><h2>Make room to pray.</h2><p class="muted">Need a place to begin? Take a quiet moment with these guided prayer prompts. Move through them at your own pace, as often as you like.</p><button id="openGuide" class="btn primary">Open guided prayer</button></div><div class="guide-symbol" aria-hidden="true">✧</div></section>
 <section class="verse"><div class="eyebrow">A word to carry with you</div><blockquote>“Pray without ceasing.”</blockquote><p class="muted">1 Thessalonians 5:17</p></section>
 <section id="submit" class="gap form-panel"><div><div class="eyebrow">We are here for you</div><h2>How can we pray for you?</h2><p class="muted">Whatever you are carrying, share your prayer request with the church office. You may leave your name blank. Your request stays private unless you choose to share it on the public prayer wall.</p><div class="actions"><button id="share" class="btn">Share prayer site</button></div><p id="shareStatus" class="notice" role="status"></p></div><form id="prayerForm" action="https://formspree.io/f/meaonlql" method="POST"><label for="name">Name (optional)</label><input id="name" name="name" autocomplete="name" maxlength="100"><label for="request">Prayer Request</label><textarea id="request" name="request" required rows="5" maxlength="2000" placeholder="How can we pray for you?"></textarea><label class="consent"><input type="checkbox" id="publicConsent" name="publicConsent"><span>Share my request and entered name on the public prayer wall. Please leave out sensitive details about other people.</span></label><div class="sr-only" aria-hidden="true"><label for="honey">Website</label><input id="honey" name="_honey" tabindex="-1" autocomplete="off"></div><button class="btn primary" type="submit">Send prayer request</button><p id="formStatus" class="notice" role="status"></p><p class="tiny">Sent to the church through its existing prayer request service.</p></form></section><section class="gap public-wall" id="publicPrayerWall"><div class="eyebrow">Praying for one another</div><h2>Community prayer requests.</h2><p id="publicStatus" role="status">Loading shared requests…</p><div class="public-entries" id="publicEntries" aria-label="Shared prayer requests"></div></section></main>
@@ -101,28 +101,33 @@ function renderWalls(){
  const list=$('prayingList');list.replaceChildren();
  const names=[...liveEntries.filter(e=>e.kind==='checkin').map(e=>e.name),...reviewedNames];
  for(const name of names.slice(0,250)){if(typeof name!=='string')continue;const li=document.createElement('li');li.textContent=name.trim().slice(0,100)||'Anonymous';list.append(li)}
- $('wallStatus').textContent=list.children.length?'These friends have shared that they are praying with us.':liveWall?'Be the first to share that you are praying.':'Check-ins appear here after they are added by the church.';
+ $('wallStatus').textContent=list.children.length?'These friends have shared that they are praying with us.':liveWall?'Be the first to share that you are praying.':liveConnecting?'Connecting to the live prayer wall…':'The live prayer wall is unavailable right now.';
  const entries=[...liveEntries.filter(e=>e.kind==='request'),...reviewedRequests];
  const wall=$('publicEntries');wall.replaceChildren();
  for(const e of entries.slice(0,100)){if(!e||typeof e.message!=='string'||!e.message.trim())continue;const card=document.createElement('article');card.className='public-entry';const name=document.createElement('div');name.className='category';name.textContent=typeof e.name==='string'&&e.name.trim()?e.name.slice(0,100):'Anonymous';const p=document.createElement('p');p.textContent=e.message.slice(0,2000);card.append(name,p);wall.append(card)}
  $('publicStatus').textContent=wall.children.length?'Lift these shared requests up in prayer.':liveWall?'No public requests yet. You can choose to share yours above.':'Public requests appear here after they are added by the church.';
 }
+// Use the same Firebase project and public collection as the November prayer page.
+const CHECKIN_BODY='I’m praying with The Foundery during December 2–3, 2026.';
+let liveConnecting=true;
 async function connectLiveWall(){
- if(!window.PRAYER_WALL_CONFIG?.projectId)return;
+ if(!window.PRAYER_WALL_CONFIG?.projectId){liveConnecting=false;renderWalls();return;}
  try{
-  const base='https://www.gstatic.com/firebasejs/10.14.1/';
+  const base='https://www.gstatic.com/firebasejs/11.10.0/';
   const [app,auth,db]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
   const instance=app.initializeApp(window.PRAYER_WALL_CONFIG),store=db.getFirestore(instance),session=auth.getAuth(instance);
-  const collection=db.collection(store,'prayerWallEntries');
-  db.onSnapshot(db.query(collection,db.orderBy('createdAt','desc'),db.limit(100)),snapshot=>{
-   liveEntries=snapshot.docs.map(doc=>doc.data());liveWall={auth,db,session,collection};renderWalls();
-  },()=>{liveWall=null;renderWalls()});
- }catch{liveWall=null;renderWalls()}
+  const collection=db.collection(store,'approvedPrayers');
+  const q=db.query(collection,db.orderBy('approvedAt','desc'),db.limit(250));
+  db.onSnapshot(q,snapshot=>{
+   liveEntries=snapshot.docs.map(doc=>{const e=doc.data();return {kind:e.body===CHECKIN_BODY?'checkin':'request',name:e.displayName,message:e.body};});
+   liveWall={auth,db,session,collection};liveConnecting=false;renderWalls();
+  },error=>{console.error('Prayer wall read:',error.code);liveWall=null;liveConnecting=false;renderWalls()});
+ }catch(error){console.error('Prayer wall initialization:',error.code||error.message);liveWall=null;liveConnecting=false;renderWalls()}
 }
 async function publishEntry(kind,name,message){
  const wall=liveWall;if(!wall)throw Error('Public wall unavailable');
- const user=wall.session.currentUser|| (await wall.auth.signInAnonymously(wall.session)).user;
- await wall.db.addDoc(wall.collection,{kind,name,message,createdAt:wall.db.serverTimestamp(),uid:user.uid});
+ const user=wall.session.currentUser||(await wall.auth.signInAnonymously(wall.session)).user;
+ await wall.db.addDoc(wall.collection,{displayName:name.slice(0,80)||'Anonymous',body:kind==='checkin'?CHECKIN_BODY:message.slice(0,2000),approvedAt:wall.db.serverTimestamp(),submittedBy:user.uid});
 }
 connectLiveWall();
 async function loadPrayerWall(){
@@ -135,19 +140,16 @@ loadPrayerWall();setInterval(loadPrayerWall,30000);
 $('checkinForm').addEventListener('submit',async e=>{
  e.preventDefault();const button=e.currentTarget.querySelector('button'),status=$('checkinStatus');if(button.disabled)return;
  const name=$('checkinName').value.trim().slice(0,40)||'Anonymous';
+ if(!liveWall){status.textContent=liveConnecting?'Connecting to the prayer wall. Please try again in a moment.':'The live prayer wall is unavailable. Please refresh and try again.';return;}
  button.disabled=true;button.textContent='Posting…';status.textContent='';
  try{
-  if(liveWall){
-   await publishEntry('checkin',name,'');
-   status.textContent='You’re on the prayer wall. Thank you for praying with us!';
-   $('checkinName').value='';button.textContent='Posted';
-  }else{
-   const data=new FormData();data.append('name',name);data.append('message','Prayer wall check-in: I’m praying. Display name: '+name+' (public wall permission granted by submitter).');data.append('_subject','24 Hours of Prayer — check-in');
-   const response=await fetch('https://formspree.io/f/meaonlql',{method:'POST',headers:{Accept:'application/json'},body:data});
-   if(!response.ok)throw Error();
-   status.textContent='Your check-in was sent to the church. Automatic public posting is not available right now.';
-   $('checkinName').value='';button.textContent='Check-in sent';
-  }
- }catch{status.textContent='Your check-in could not be posted. Please try again.';button.disabled=false;button.textContent='I’m praying';}
+  await publishEntry('checkin',name,'');
+  status.textContent='You’re on the prayer wall. Thank you for praying with us!';
+  $('checkinName').value='';button.textContent='Posted';
+ }catch(error){
+  console.error('Prayer check-in:',error.code||error.message);
+  status.textContent=error.code==='permission-denied'?'The prayer wall is connected, but Firebase is not allowing new posts. Please contact the church.':'Your check-in could not be posted. Please try again.';
+  button.disabled=false;button.textContent='I’m praying';
+ }
 });
 </script></body></html>
